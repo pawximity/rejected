@@ -8,6 +8,13 @@ from models.application_event_types import ApplicationEventType
 from repository import application_event_repository
 
 
+def list_events(conn: sqlite3.Connection) -> list[ApplicationEvent]:
+    application_events = application_event_repository.find_all(conn)
+    if not application_events:
+        raise ResourceNotFoundError("No application events found")
+    return application_events
+
+
 def list_events_by_company(
     conn: sqlite3.Connection, company: str
 ) -> list[ApplicationEvent]:
