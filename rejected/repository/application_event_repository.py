@@ -15,6 +15,13 @@ FIND_ALL_APPLICATION_EVENTS_SQL = """
     ORDER BY occurred_at DESC
 """
 
+FIND_ALL_APPLICATION_EVENTS_BY_APPLICATION_ID_SQL = """
+    SELECT *
+    FROM application_events
+    WHERE application_id = ?
+    ORDER BY occurred_at DESC
+"""
+
 FIND_ALL_APPLICATION_EVENTS_BY_COMPANY = """
     SELECT ae.*
     FROM application_events ae
@@ -68,6 +75,15 @@ def find_all(conn: sqlite3.Connection) -> list[ApplicationEvent]:
     return [ApplicationEvent(**dict(row)) for row in rows]
 
 
+def find_by_application_id(
+    conn: sqlite3.Connection, application_id: int
+) -> list[ApplicationEvent]:
+    rows = conn.execute(
+        FIND_ALL_APPLICATION_EVENTS_BY_APPLICATION_ID_SQL, (application_id,)
+    ).fetchall()
+    return [ApplicationEvent(**dict(row)) for row in rows]
+
+
 def find_by_company(conn: sqlite3.Connection, company: str) -> list[ApplicationEvent]:
     rows = conn.execute(FIND_ALL_APPLICATION_EVENTS_BY_COMPANY, (company,)).fetchall()
     return [ApplicationEvent(**dict(row)) for row in rows]
@@ -78,7 +94,7 @@ def insert(
     application_id: int,
     event_type: str,
     occurred_at: str,
-    notes: str = None,
+    notes: str | None,
 ) -> Optional[ApplicationEvent]:
     row = conn.execute(
         INSERT_APPLICATION_EVENT_SQL,

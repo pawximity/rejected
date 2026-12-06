@@ -3,7 +3,7 @@ from database import transaction
 from error import ResourceNotFoundError, ValidationError
 from rich.console import Console
 from rich.table import Table
-from service import application_service
+from service import application_event_service
 
 app = typer.Typer()
 console = Console()
@@ -20,7 +20,7 @@ def add(
 ):
     try:
         with transaction() as conn:
-            application_event = application_service.create_event(
+            application_event = application_event_service.create(
                 conn, int(application_id), company, role, event_type, occurred_at, notes
             )
     except (ResourceNotFoundError, ValidationError, RuntimeError) as e:
@@ -34,7 +34,7 @@ def add(
 def list():
     try:
         with transaction() as conn:
-            application_events = application_service.list_events(conn)
+            application_events = application_event_service.list(conn)
     except ResourceNotFoundError as e:
         console.print(f"Error: {e}")
         raise typer.Exit(code=1) from e

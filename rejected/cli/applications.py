@@ -15,7 +15,7 @@ def add(
 ):
     try:
         with transaction() as conn:
-            application = application_service.create_application(
+            application = application_service.create(
                 conn, company, role, applied_at, resume_type, source
             )
     except (ResourceNotFoundError, ValidationError, RuntimeError) as e:
@@ -29,7 +29,7 @@ def add(
 def list():
     try:
         with transaction() as conn:
-            applications = application_service.list_applications(conn)
+            applications = application_service.list_all(conn)
     except ResourceNotFoundError as e:
         Console().print(f"Error: {e}")
         raise typer.Exit(code=1) from e
@@ -57,7 +57,7 @@ def list():
 def remove(application_id: str):
     try:
         with transaction() as conn:
-            application_service.remove_application(conn, int(application_id))
+            application_service.remove(conn, int(application_id))
     except ResourceNotFoundError as e:
         console.print(f"Error: {e}")
         raise typer.Exit(code=1) from e
@@ -76,7 +76,7 @@ def update(
 ):
     try:
         with transaction() as conn:
-            updated_application = application_service.update_application(
+            updated_application = application_service.update(
                 conn,
                 int(application_id),
                 company,

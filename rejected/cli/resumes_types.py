@@ -3,7 +3,7 @@ from database import transaction
 from error import ResourceNotFoundError, ValidationError
 from rich.console import Console
 from rich.table import Table
-from service import resume_service
+from service import resume_type_service
 
 app = typer.Typer()
 console = Console()
@@ -13,7 +13,7 @@ console = Console()
 def add(resume_type_name: str):
     try:
         with transaction() as conn:
-            resume_type = resume_service.create_resume_type(conn, resume_type_name)
+            resume_type = resume_type_service.create(conn, resume_type_name)
     except (ValidationError, RuntimeError) as e:
         console.print(f"Error: {e}")
         raise typer.Exit(code=1) from e
@@ -25,7 +25,7 @@ def add(resume_type_name: str):
 def list():
     try:
         with transaction() as conn:
-            resume_types = resume_service.list_resume_types(conn)
+            resume_types = resume_type_service.list(conn)
     except ResourceNotFoundError as e:
         console.print(f"Error: {e}")
         raise typer.Exit(code=1) from e
@@ -47,7 +47,7 @@ def list():
 def remove(resume_type_id: str):
     try:
         with transaction() as conn:
-            resume_service.remove_resume_type(conn, int(resume_type_id))
+            resume_type_service.remove(conn, int(resume_type_id))
     except ResourceNotFoundError as e:
         console.print(f"Error: {e}")
         raise typer.Exit(code=1) from e
@@ -59,7 +59,7 @@ def remove(resume_type_id: str):
 def update(resume_type_id: str, resume_type_name: str):
     try:
         with transaction() as conn:
-            updated_resume_type = resume_service.update_resume_type(
+            updated_resume_type = resume_type_service.update(
                 conn, int(resume_type_id), resume_type_name
             )
     except RuntimeError as e:

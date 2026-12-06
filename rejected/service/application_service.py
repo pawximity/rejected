@@ -8,23 +8,15 @@ from models.application import Application
 from repository import application_event_repository
 
 
-def list_applications(conn: sqlite3.Connection) -> list[Application]:
-    applications = application_repository.find_all(conn)
-    if not applications:
-        raise ResourceNotFoundError("No applications found")
-    return applications
+def list_all(conn: sqlite3.Connection) -> list[Application]:
+    return application_repository.find_all(conn)
 
 
-def list_applications_by_company(
-    conn: sqlite3.Connection, company: str
-) -> list[Application]:
-    applications = application_repository.find_by_company(conn, company)
-    if not applications:
-        raise ResourceNotFoundError(f"No applications found for {company}")
-    return applications
+def list_by_company(conn: sqlite3.Connection, company: str) -> list[Application]:
+    return application_repository.find_by_company(conn, company)
 
 
-def create_application(
+def create(
     conn: sqlite3.Connection,
     company: str,
     role: str,
@@ -44,7 +36,7 @@ def create_application(
     return application
 
 
-def update_application(
+def update(
     conn: sqlite3.Connection,
     application_id: int,
     company: str,
@@ -67,11 +59,11 @@ def update_application(
         source,
     )
     if updated_application is None:
-        raise RuntimeError(f"Failed to update application for {application_id}")
+        raise ResourceNotFoundError(f"No application found for {application_id}")
     return updated_application
 
 
-def remove_application(conn: sqlite3.Connection, application_id: int) -> bool:
+def remove(conn: sqlite3.Connection, application_id: int) -> bool:
     application_event_repository.delete_by_application_id(conn, application_id)
     if not application_repository.delete(conn, application_id):
         raise ResourceNotFoundError(f"No application found for {application_id}")
@@ -79,9 +71,7 @@ def remove_application(conn: sqlite3.Connection, application_id: int) -> bool:
 
 
 def normalize_date(date: str) -> str:
-    date_format = "%m/%d/%Y"
     try:
-        date_value = datetime.strptime(date, date_format)
-        return date_value.strftime(date_format)
-    except ValueError:
-        raise ValidationError(f"Invalid date format {date}")
+        return datetime.strptime(date, "%m/%d/%Y").date().isoformat()
+    except ValueError as exc:
+        raise ValidationError(f"Invalid date format {date}") from exc

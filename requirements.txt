@@ -2,3 +2,5 @@
 typer
 platformdirs
 rich
+pytest
+ruff
