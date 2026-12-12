@@ -20,3 +20,38 @@ def db_conn():
 def migrated_db_conn(db_conn):
     migrations.migrate(db_conn)
     return db_conn
+
+
+@pytest.fixture
+def resume_type_id(migrated_db_conn):
+    cursor = migrated_db_conn.execute(
+        "INSERT INTO resume_types (name) VALUES (?)",
+        ("Backend",),
+    )
+
+    return cursor.lastrowid
+
+
+@pytest.fixture
+def application_id(migrated_db_conn, resume_type_id):
+    cursor = migrated_db_conn.execute(
+        """
+        INSERT INTO applications (
+            company,
+            role,
+            applied_at,
+            resume_type_id,
+            source
+        )
+        VALUES (?, ?, ?, ?, ?)
+        """,
+        (
+            "Acme",
+            "Software Engineer",
+            "2026-12-01",
+            resume_type_id,
+            "LinkedIn",
+        ),
+    )
+
+    return cursor.lastrowid

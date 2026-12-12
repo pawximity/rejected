@@ -5,44 +5,6 @@ from models.application import Application
 from repository import application_repository
 
 
-@pytest.fixture
-def resume_type_id(migrated_db_conn):
-    cursor = migrated_db_conn.execute(
-        """
-        INSERT INTO resume_types (name)
-        VALUES (?)
-        """,
-        ("Backend",),
-    )
-
-    return cursor.lastrowid
-
-
-@pytest.fixture
-def application_id(migrated_db_conn, resume_type_id):
-    cursor = migrated_db_conn.execute(
-        """
-        INSERT INTO applications (
-            company,
-            role,
-            applied_at,
-            resume_type_id,
-            source
-        )
-        VALUES (?, ?, ?, ?, ?)
-        """,
-        (
-            "Acme",
-            "Software Engineer",
-            "2026-12-09",
-            resume_type_id,
-            "LinkedIn",
-        ),
-    )
-
-    return cursor.lastrowid
-
-
 def test_insert_returns_application(migrated_db_conn, resume_type_id):
     result = application_repository.insert(
         migrated_db_conn,
