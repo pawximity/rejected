@@ -1,5 +1,5 @@
 import typer
-from database import transaction
+from database.connection import transaction
 from error import ResourceNotFoundError, ValidationError
 from rich.console import Console
 from rich.table import Table
@@ -25,7 +25,7 @@ def add(resume_type_name: str):
 def list():
     try:
         with transaction() as conn:
-            resume_types = resume_type_service.list(conn)
+            resume_types = resume_type_service.list_all(conn)
     except ResourceNotFoundError as e:
         console.print(f"Error: {e}")
         raise typer.Exit(code=1) from e

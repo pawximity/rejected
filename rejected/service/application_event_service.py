@@ -1,11 +1,11 @@
 import sqlite3
-from datetime import datetime
 
 import repository.application_repository as application_repository
 from error import ResourceNotFoundError, ValidationError
 from models.application_event import ApplicationEvent
 from models.application_event_types import ApplicationEventType
 from repository import application_event_repository
+from util.date_normalization import normalize_date
 
 
 def list_all(conn: sqlite3.Connection) -> list[ApplicationEvent]:
@@ -49,13 +49,6 @@ def remove(conn: sqlite3.Connection, application_event_id: int) -> bool:
     if not application_event_repository.delete(conn, application_event_id):
         raise ResourceNotFoundError(f"No event found for {application_event_id}")
     return True
-
-
-def normalize_date(date: str) -> str:
-    try:
-        return datetime.strptime(date, "%m/%d/%Y").date().isoformat()
-    except ValueError as exc:
-        raise ValidationError(f"Invalid date format {date}") from exc
 
 
 def normalize_event_type(event_type_name: str) -> ApplicationEventType:

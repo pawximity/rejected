@@ -1,5 +1,5 @@
 import typer
-from database import transaction
+from database.connection import transaction
 from error import ResourceNotFoundError, ValidationError
 from rich.console import Console
 from rich.table import Table

@@ -1,4 +1,4 @@
-import migrations
+from database import migrations
 
 
 def test_initial_database_version(db_conn):

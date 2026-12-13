@@ -1,7 +1,7 @@
 import sqlite3
 
-import migrations
 import pytest
+from database import migrations
 
 
 @pytest.fixture

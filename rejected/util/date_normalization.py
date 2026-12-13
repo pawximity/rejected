@@ -1,0 +1,10 @@
+from datetime import datetime
+
+from error import ValidationError
+
+
+def normalize_date(date: str) -> str:
+    try:
+        return datetime.strptime(date, "%m/%d/%Y").date().isoformat()
+    except ValueError as exc:
+        raise ValidationError(f"Invalid date format {date}") from exc

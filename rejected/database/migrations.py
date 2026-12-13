@@ -29,7 +29,7 @@ def migrate(conn: sqlite3.Connection) -> None:
 
 
 def find_migrations() -> list[tuple[int, Traversable]]:
-    migration_dir = files("rejected").joinpath("sql")
+    migration_dir = files("rejected.database").joinpath("sql")
     migrations = []
     for path in migration_dir.iterdir():
         if path.name.endswith(".sql"):
