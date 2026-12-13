@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from error import ValidationError
+from exceptions import ValidationError
 
 
 def normalize_date(date: str) -> str:

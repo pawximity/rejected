@@ -2,7 +2,7 @@ import sqlite3
 
 import repository.application_repository as application_repository
 import repository.resume_type_repository as resume_type_repository
-from error import ResourceNotFoundError
+from exceptions import ResourceNotFoundError
 from models.application import Application
 from repository import application_event_repository
 from util.date_normalization import normalize_date

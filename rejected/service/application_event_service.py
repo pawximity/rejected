@@ -1,7 +1,7 @@
 import sqlite3
 
 import repository.application_repository as application_repository
-from error import ResourceNotFoundError, ValidationError
+from exceptions import ResourceNotFoundError, ValidationError
 from models.application_event import ApplicationEvent
 from models.application_event_types import ApplicationEventType
 from repository import application_event_repository

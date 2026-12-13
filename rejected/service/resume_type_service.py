@@ -1,7 +1,7 @@
 import sqlite3
 
 import repository.resume_type_repository as resume_type_repository
-from error import ResourceNotFoundError, ValidationError
+from exceptions import ResourceNotFoundError, ValidationError
 from models.resume_type import ResumeType
 
 
