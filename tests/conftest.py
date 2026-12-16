@@ -2,6 +2,12 @@ import sqlite3
 
 import pytest
 from database import migrations
+from typer.testing import CliRunner
+
+
+@pytest.fixture
+def cli_runner():
+    return CliRunner()
 
 
 @pytest.fixture

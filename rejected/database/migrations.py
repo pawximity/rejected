@@ -1,6 +1,6 @@
 import sqlite3
-from importlib.abc import Traversable
 from importlib.resources import files
+from importlib.resources.abc import Traversable
 
 
 def migrate(conn: sqlite3.Connection) -> None:
