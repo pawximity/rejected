@@ -54,10 +54,10 @@ def list():
 
 
 @app.command()
-def remove(application_id: str):
+def remove(application_id: int):
     try:
         with transaction() as conn:
-            application_service.remove(conn, int(application_id))
+            application_service.remove(conn, application_id)
     except RejectedError as e:
         console.print(f"Error: {e}", style="red", markup=False)
         raise typer.Exit(code=1) from e
@@ -67,7 +67,7 @@ def remove(application_id: str):
 
 @app.command()
 def update(
-    application_id: str,
+    application_id: int,
     company: str,
     role: str,
     applied_at: str,
@@ -77,13 +77,7 @@ def update(
     try:
         with transaction() as conn:
             updated_application = application_service.update(
-                conn,
-                int(application_id),
-                company,
-                role,
-                applied_at,
-                resume_type,
-                source,
+                conn, application_id, company, role, applied_at, resume_type, source
             )
     except RejectedError as e:
         console.print(f"Error: {e}", style="red", markup=False)
