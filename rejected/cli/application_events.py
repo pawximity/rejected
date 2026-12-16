@@ -1,6 +1,6 @@
 import typer
 from database.connection import transaction
-from exceptions import ResourceNotFoundError, ValidationError
+from exceptions import RejectedError
 from rich.console import Console
 from rich.table import Table
 from service import application_event_service
@@ -11,18 +11,18 @@ console = Console()
 
 @app.command()
 def add(
-    application_id: str,
+    application_id: int,
     event_type: str,
     occurred_at: str,
-    notes: str = None,
+    notes: str | None = None,
 ):
     try:
         with transaction() as conn:
             application_event = application_event_service.create(
-                conn, int(application_id), event_type, occurred_at, notes
+                conn, application_id, event_type, occurred_at, notes
             )
-    except (ResourceNotFoundError, ValidationError, RuntimeError) as e:
-        console.print(f"Error: {e}")
+    except RejectedError as e:
+        console.print(f"Error: {e}", style="red", markup=False)
         raise typer.Exit(code=1) from e
 
     console.print("Successfully created application event", application_event.id)
@@ -33,8 +33,8 @@ def list():
     try:
         with transaction() as conn:
             application_events = application_event_service.list_all(conn)
-    except ResourceNotFoundError as e:
-        console.print(f"Error: {e}")
+    except RejectedError as e:
+        console.print(f"Error: {e}", style="red", markup=False)
         raise typer.Exit(code=1) from e
 
     table = Table(title="Application Events")

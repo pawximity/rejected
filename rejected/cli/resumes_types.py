@@ -1,6 +1,6 @@
 import typer
 from database.connection import transaction
-from exceptions import ResourceNotFoundError, ValidationError
+from exceptions import RejectedError
 from rich.console import Console
 from rich.table import Table
 from service import resume_type_service
@@ -14,8 +14,8 @@ def add(resume_type_name: str):
     try:
         with transaction() as conn:
             resume_type = resume_type_service.create(conn, resume_type_name)
-    except (ValidationError, RuntimeError) as e:
-        console.print(f"Error: {e}")
+    except RejectedError as e:
+        console.print(f"Error: {e}", style="red", markup=False)
         raise typer.Exit(code=1) from e
 
     console.print("Successfully created resume type", resume_type.id)
@@ -26,8 +26,8 @@ def list():
     try:
         with transaction() as conn:
             resume_types = resume_type_service.list_all(conn)
-    except ResourceNotFoundError as e:
-        console.print(f"Error: {e}")
+    except RejectedError as e:
+        console.print(f"Error: {e}", style="red", markup=False)
         raise typer.Exit(code=1) from e
 
     table = Table(title="Resume Types")
@@ -48,8 +48,8 @@ def remove(resume_type_id: str):
     try:
         with transaction() as conn:
             resume_type_service.remove(conn, int(resume_type_id))
-    except ResourceNotFoundError as e:
-        console.print(f"Error: {e}")
+    except RejectedError as e:
+        console.print(f"Error: {e}", style="red", markup=False)
         raise typer.Exit(code=1) from e
 
     console.print("Successfully removed resume type", resume_type_id)
@@ -62,8 +62,8 @@ def update(resume_type_id: str, resume_type_name: str):
             updated_resume_type = resume_type_service.update(
                 conn, int(resume_type_id), resume_type_name
             )
-    except RuntimeError as e:
-        console.print(f"Error: {e}")
+    except RejectedError as e:
+        console.print(f"Error: {e}", style="red", markup=False)
         raise typer.Exit(code=1) from e
 
     console.print("Successfully updated resume type", updated_resume_type.id)

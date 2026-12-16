@@ -1,6 +1,6 @@
 import typer
 from database.connection import transaction
-from exceptions import ResourceNotFoundError, ValidationError
+from exceptions import RejectedError
 from rich.console import Console
 from rich.table import Table
 from service import application_service
@@ -18,8 +18,8 @@ def add(
             application = application_service.create(
                 conn, company, role, applied_at, resume_type, source
             )
-    except (ResourceNotFoundError, ValidationError, RuntimeError) as e:
-        console.print(f"Error: {e}")
+    except RejectedError as e:
+        console.print(f"Error: {e}", style="red", markup=False)
         raise typer.Exit(code=1) from e
 
     console.print("Successfully created application", application.id)
@@ -30,8 +30,8 @@ def list():
     try:
         with transaction() as conn:
             applications = application_service.list_all(conn)
-    except ResourceNotFoundError as e:
-        Console().print(f"Error: {e}")
+    except RejectedError as e:
+        console.print(f"Error: {e}", style="red", markup=False)
         raise typer.Exit(code=1) from e
 
     table = Table(title="Applications")
@@ -58,8 +58,8 @@ def remove(application_id: str):
     try:
         with transaction() as conn:
             application_service.remove(conn, int(application_id))
-    except ResourceNotFoundError as e:
-        console.print(f"Error: {e}")
+    except RejectedError as e:
+        console.print(f"Error: {e}", style="red", markup=False)
         raise typer.Exit(code=1) from e
 
     console.print("Successfully removed application", application_id)
@@ -85,8 +85,8 @@ def update(
                 resume_type,
                 source,
             )
-    except (ResourceNotFoundError, ValidationError, RuntimeError) as e:
-        console.print(f"Error: {e}")
+    except RejectedError as e:
+        console.print(f"Error: {e}", style="red", markup=False)
         raise typer.Exit(code=1) from e
 
     console.print("Successfully updated application", updated_application.id)
