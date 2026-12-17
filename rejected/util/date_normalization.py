@@ -2,9 +2,18 @@ from datetime import datetime
 
 from exceptions import ValidationError
 
+SUPPORTED_DATE_FORMATS = (
+    "%Y-%m-%d",
+    "%m/%d/%Y",
+)
 
-def normalize_date(date: str) -> str:
-    try:
-        return datetime.strptime(date, "%m/%d/%Y").date().isoformat()
-    except ValueError as exc:
-        raise ValidationError(f"Invalid date format {date}") from exc
+
+def normalize_date(date_str: str) -> str:
+    for date_format in SUPPORTED_DATE_FORMATS:
+        try:
+            return datetime.strptime(date_str, date_format).date().isoformat()
+        except ValueError:
+            continue
+    raise ValidationError(
+        f"Invalid date '{date_str}'. Expected YYYY-MM-DD or MM/DD/YYYY."
+    )
