@@ -62,14 +62,14 @@ def test_list_resume_types(cli_runner, db_conn):
         ResumeType(
             id=1,
             name="Backend",
-            created_at=datetime.strptime("2026-12-01", "%Y-%m-%d"),
-            updated_at=datetime.strptime("2026-12-01", "%Y-%m-%d"),
+            created_at=datetime(2026, 12, 1, 10, 30, 0),
+            updated_at=datetime(2026, 12, 1, 10, 30, 0),
         ),
         ResumeType(
             id=2,
             name="Data Engineering",
-            created_at=datetime.strptime("2026-12-02", "%Y-%m-%d"),
-            updated_at=datetime.strptime("2026-12-02", "%Y-%m-%d"),
+            created_at=datetime(2026, 12, 1, 10, 30, 0),
+            updated_at=datetime(2026, 12, 1, 10, 30, 0),
         ),
     ]
 

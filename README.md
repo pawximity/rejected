@@ -1,0 +1,1 @@
+![Rejected CLI preview](images/rejected.png)
