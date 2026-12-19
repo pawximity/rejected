@@ -4,3 +4,4 @@ platformdirs
 rich
 pytest
 ruff
+mcp

@@ -11,3 +11,7 @@ testpaths = ["tests"]
 
 [tool.setuptools.package-data]
 "rejected.database" = ["sql/*.sql"]
+
+[project.scripts]
+rejected = "rejected.main:main"
+rejected-mcp = "rejected.mcp_server.server:main"

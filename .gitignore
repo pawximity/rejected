@@ -28,3 +28,6 @@ dist/
 
 # System files
 Thumbs.db
+
+# mcp client integration
+opencode.json
