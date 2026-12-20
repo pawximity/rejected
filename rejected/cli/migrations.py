@@ -1,7 +1,8 @@
 import typer
-from database import migrations
-from database.connection import get_connection
 from rich.console import Console
+
+from rejected.database import migrations
+from rejected.database.connection import get_connection
 
 app = typer.Typer()
 console = Console()

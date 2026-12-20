@@ -1,4 +1,4 @@
-from database import migrations
+from rejected.database import migrations
 
 
 def test_initial_database_version(db_conn):

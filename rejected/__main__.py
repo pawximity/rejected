@@ -1,6 +1,12 @@
 import typer
-from cli import application_events, applications, migrations, resume_types
 from rich.console import Console
+
+from rejected.cli import (
+    application_events,
+    applications,
+    migrations,
+    resume_types,
+)
 
 app = typer.Typer(
     name="rejected",

@@ -1,9 +1,10 @@
 import typer
-from database.connection import transaction
-from exceptions import RejectedError
 from rich.console import Console
 from rich.table import Table
-from service import application_event_service
+
+from rejected.database.connection import transaction
+from rejected.exceptions import RejectedError
+from rejected.service import application_event_service
 
 app = typer.Typer()
 console = Console()

@@ -1,12 +1,12 @@
 from unittest.mock import Mock, patch
 
 import pytest
-from exceptions import (
+
+from rejected.cli import application_events
+from rejected.exceptions import (
     ResourceNotFoundError,
     ValidationError,
 )
-
-from rejected.cli import application_events
 
 
 def test_add_application_event(cli_runner, db_conn):

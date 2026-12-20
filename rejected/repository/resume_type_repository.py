@@ -1,7 +1,7 @@
 import sqlite3
 from typing import Optional
 
-from models.resume_type import ResumeType
+from rejected.models.resume_type import ResumeType
 
 FIND_RESUME_TYPE_SQL = """
     SELECT *

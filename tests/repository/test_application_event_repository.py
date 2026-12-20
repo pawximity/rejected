@@ -1,9 +1,10 @@
 import sqlite3
 
 import pytest
-from models.application_event import ApplicationEvent
-from models.application_event_types import ApplicationEventType
-from repository import application_event_repository
+
+from rejected.models.application_event import ApplicationEvent
+from rejected.models.application_event_types import ApplicationEventType
+from rejected.repository import application_event_repository
 
 
 @pytest.fixture

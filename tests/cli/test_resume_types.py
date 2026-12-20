@@ -2,12 +2,12 @@ from datetime import datetime
 from unittest.mock import Mock, patch
 
 import pytest
-from exceptions import (
+
+from rejected.cli import resume_types
+from rejected.exceptions import (
     ResourceNotFoundError,
     ValidationError,
 )
-
-from rejected.cli import resume_types
 from rejected.models.resume_type import ResumeType
 
 

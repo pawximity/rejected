@@ -1,7 +1,7 @@
 import sqlite3
 from typing import Optional
 
-from models.application import Application
+from rejected.models.application import Application
 
 FIND_APPLICATION_SQL = """
     SELECT *

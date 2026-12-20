@@ -1,8 +1,9 @@
 import sqlite3
 
 import pytest
-from database import migrations
 from typer.testing import CliRunner
+
+from rejected.database import migrations
 
 
 @pytest.fixture

@@ -1,8 +1,8 @@
 import sqlite3
 
-import repository.resume_type_repository as resume_type_repository
-from exceptions import ResourceNotFoundError, ValidationError
-from models.resume_type import ResumeType
+from rejected.exceptions import ResourceNotFoundError, ValidationError
+from rejected.models.resume_type import ResumeType
+from rejected.repository import resume_type_repository
 
 
 def list_all(conn: sqlite3.Connection) -> list[ResumeType]:

@@ -1,12 +1,12 @@
 from unittest.mock import Mock, patch
 
 import pytest
-from exceptions import (
+
+from rejected.cli import applications
+from rejected.exceptions import (
     ResourceNotFoundError,
     ValidationError,
 )
-
-from rejected.cli import applications
 
 
 def test_add_application(cli_runner, db_conn):

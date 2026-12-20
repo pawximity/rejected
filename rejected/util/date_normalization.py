@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from exceptions import ValidationError
+from rejected.exceptions import ValidationError
 
 SUPPORTED_DATE_FORMATS = (
     "%Y-%m-%d",

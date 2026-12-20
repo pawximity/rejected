@@ -1,8 +1,9 @@
 import sqlite3
 
 import pytest
-from models.resume_type import ResumeType
-from repository import resume_type_repository
+
+from rejected.models.resume_type import ResumeType
+from rejected.repository import resume_type_repository
 
 
 def test_insert_returns_resume_type(migrated_db_conn):

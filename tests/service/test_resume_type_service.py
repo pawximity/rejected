@@ -2,9 +2,10 @@ import sqlite3
 from unittest.mock import Mock, patch
 
 import pytest
-from exceptions import ResourceNotFoundError, ValidationError
-from models.resume_type import ResumeType
-from service import resume_type_service
+
+from rejected.exceptions import ResourceNotFoundError, ValidationError
+from rejected.models.resume_type import ResumeType
+from rejected.service import resume_type_service
 
 
 @pytest.fixture

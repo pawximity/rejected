@@ -1,8 +1,9 @@
 import sqlite3
 
 import pytest
-from models.application import Application
-from repository import application_repository
+
+from rejected.models.application import Application
+from rejected.repository import application_repository
 
 
 def test_insert_returns_application(migrated_db_conn, resume_type_id):

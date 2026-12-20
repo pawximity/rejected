@@ -1,7 +1,7 @@
 import sqlite3
 from typing import Optional
 
-from models.application_event import ApplicationEvent
+from rejected.models.application_event import ApplicationEvent
 
 FIND_APPLICATION_EVENT_SQL = """
     SELECT *

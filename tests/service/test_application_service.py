@@ -2,9 +2,10 @@ import sqlite3
 from unittest.mock import Mock, patch
 
 import pytest
-from exceptions import ResourceNotFoundError, ValidationError
-from models.application import Application
-from service import application_service
+
+from rejected.exceptions import ResourceNotFoundError, ValidationError
+from rejected.models.application import Application
+from rejected.service import application_service
 
 
 @pytest.fixture
