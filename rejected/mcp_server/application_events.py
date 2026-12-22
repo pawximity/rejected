@@ -21,7 +21,7 @@ def add(
     Args:
         application_id: Unique ID of the existing job application.
         event_type: Supported application event type.
-        occurred_at: Date the event occurred in MM/DD/YYYY format.
+        occurred_at: Date the event occurred in MM/DD/YYYY or YYYY-MM-DD format.
         notes: Optional additional details or context about the event.
 
     Returns:

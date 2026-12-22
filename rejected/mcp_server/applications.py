@@ -1,11 +1,11 @@
 import logging
 
 from mcp.server.mcpserver.exceptions import ToolError
-from service import application_service
 
 from rejected.database.connection import transaction
 from rejected.exceptions import RejectedError
 from rejected.models.application import Application
+from rejected.service import application_service
 
 logger = logging.getLogger(__name__)
 
