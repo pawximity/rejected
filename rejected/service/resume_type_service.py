@@ -17,7 +17,6 @@ def create(
     existing_resume_type = resume_type_repository.find_by_name(conn, normalized_name)
     if existing_resume_type is not None:
         raise ValidationError(f"Resume type with name {normalized_name} already exists")
-
     resume_type = resume_type_repository.insert(conn, normalized_name)
     if resume_type is None:
         raise RuntimeError(f"Failed to create resume type {normalized_name}")
@@ -41,7 +40,6 @@ def update(
     existing_resume_type = resume_type_repository.find_by_name(conn, normalized_name)
     if existing_resume_type is not None and existing_resume_type.id != resume_type_id:
         raise ValidationError(f"Resume type with name {normalized_name} already exists")
-
     updated_resume_type = resume_type_repository.update(
         conn, resume_type_id, normalized_name
     )

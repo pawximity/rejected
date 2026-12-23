@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from datetime import datetime
 
 
 @dataclass
@@ -7,8 +6,8 @@ class Application:
     id: int
     company: str
     role: str
-    applied_at: datetime
+    applied_at: str | None
     resume_type_id: int
     source: str
-    created_at: datetime
-    updated_at: datetime
+    created_at: str
+    updated_at: str

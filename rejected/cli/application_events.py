@@ -50,7 +50,11 @@ def list():
             str(application_event.id),
             str(application_event.application_id),
             application_event.event_type,
-            application_event.occurred_at,
+            (
+                application_event.occurred_at
+                if application_event.occurred_at is not None
+                else "[dim]—[/dim]"
+            ),
             application_event.notes,
         )
 

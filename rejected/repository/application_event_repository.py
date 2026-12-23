@@ -109,7 +109,7 @@ def update(
     application_id: int,
     event_type: str,
     occurred_at: str,
-    notes: str = None,
+    notes: str | None,
 ) -> Optional[ApplicationEvent]:
     row = conn.execute(
         UPDATE_APPLICATION_EVENT_SQL,

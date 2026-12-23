@@ -223,3 +223,184 @@ def test_insert_does_not_commit(migrated_db_conn, resume_type_id):
     ).fetchone()
 
     assert row is None
+
+
+def test_insert_application_with_null_applied_at(migrated_db_conn, resume_type_id):
+    application = application_repository.insert(
+        migrated_db_conn,
+        "Acme",
+        "Software Engineer",
+        None,
+        resume_type_id,
+        "LinkedIn",
+    )
+
+    assert application is not None
+    assert application.id is not None
+    assert application.applied_at is None
+
+    row = migrated_db_conn.execute(
+        "SELECT applied_at FROM applications WHERE id = ?",
+        (application.id,),
+    ).fetchone()
+
+    assert row is not None
+    assert row["applied_at"] is None
+
+
+def test_find_all_orders_by_applied_at_desc_then_id_desc(
+    migrated_db_conn, resume_type_id
+):
+    migrated_db_conn.executemany(
+        """
+        INSERT INTO applications (
+            company,
+            role,
+            applied_at,
+            resume_type_id,
+            source,
+            created_at,
+            updated_at
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        """,
+        [
+            (
+                "A",
+                "Role A",
+                "2026-01-10",
+                resume_type_id,
+                "other",
+                "2026-01-10 10:00:00",
+                "2026-01-10 10:00:00",
+            ),
+            (
+                "B",
+                "Role B",
+                "2026-03-01",
+                resume_type_id,
+                "other",
+                "2026-03-01 10:00:00",
+                "2026-03-01 10:00:00",
+            ),
+            (
+                "C",
+                "Role C",
+                "2026-02-15",
+                resume_type_id,
+                "other",
+                "2026-02-15 10:00:00",
+                "2026-02-15 10:00:00",
+            ),
+            (
+                "D",
+                "Role D",
+                None,
+                resume_type_id,
+                "other",
+                "2026-04-01 10:00:00",
+                "2026-04-01 10:00:00",
+            ),
+            (
+                "E",
+                "Role E",
+                None,
+                resume_type_id,
+                "other",
+                "2025-12-01 10:00:00",
+                "2025-12-01 10:00:00",
+            ),
+        ],
+    )
+
+    result = application_repository.find_all(migrated_db_conn)
+
+    assert [app.company for app in result] == ["D", "B", "C", "A", "E"]
+
+
+def test_find_all_orders_by_id_desc_when_sort_key_ties(
+    migrated_db_conn, resume_type_id
+):
+    migrated_db_conn.executemany(
+        """
+        INSERT INTO applications (
+            company,
+            role,
+            applied_at,
+            resume_type_id,
+            source,
+            created_at,
+            updated_at
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        """,
+        [
+            (
+                "First",
+                "Role",
+                "2026-02-01",
+                resume_type_id,
+                "other",
+                "2026-02-01 10:00:00",
+                "2026-02-01 10:00:00",
+            ),
+            (
+                "Second",
+                "Role",
+                "2026-02-01",
+                resume_type_id,
+                "other",
+                "2026-02-01 10:00:00",
+                "2026-02-01 10:00:00",
+            ),
+            (
+                "Third",
+                "Role",
+                "2026-02-01",
+                resume_type_id,
+                "other",
+                "2026-02-01 10:00:00",
+                "2026-02-01 10:00:00",
+            ),
+        ],
+    )
+
+    result = application_repository.find_all(migrated_db_conn)
+
+    # same applied_at => tie broken by id DESC (most recently inserted first)
+    assert [app.company for app in result] == ["Third", "Second", "First"]
+
+
+def test_update_application_with_null_applied_at(migrated_db_conn, resume_type_id):
+    application = application_repository.insert(
+        migrated_db_conn,
+        "Acme",
+        "Software Engineer",
+        "2026-12-20",
+        resume_type_id,
+        "LinkedIn",
+    )
+    assert application is not None
+    assert application.applied_at is not None
+
+    updated_application = application_repository.update(
+        migrated_db_conn,
+        application.id,
+        "Acme",
+        "Software Engineer",
+        None,
+        resume_type_id,
+        "LinkedIn",
+    )
+
+    assert updated_application is not None
+    assert updated_application.id == application.id
+    assert updated_application.applied_at is None
+
+    row = migrated_db_conn.execute(
+        "SELECT applied_at FROM applications WHERE id = ?",
+        (application.id,),
+    ).fetchone()
+
+    assert row is not None
+    assert row["applied_at"] is None

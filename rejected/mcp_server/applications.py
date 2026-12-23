@@ -11,7 +11,11 @@ logger = logging.getLogger(__name__)
 
 
 def add(
-    company: str, role: str, applied_at: str, resume_type: str, source: str = "other"
+    company: str,
+    role: str,
+    resume_type: str,
+    applied_at: str | None = None,
+    source: str = "other",
 ) -> Application:
     """Record a new job application.
 
@@ -79,8 +83,8 @@ def update(
     application_id: int,
     company: str,
     role: str,
-    applied_at: str,
     resume_type: str,
+    applied_at: str | None = None,
     source: str = "other",
 ) -> Application:
     """Update an existing job application.

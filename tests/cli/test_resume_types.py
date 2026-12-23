@@ -1,4 +1,3 @@
-from datetime import datetime
 from unittest.mock import Mock, patch
 
 import pytest
@@ -62,14 +61,14 @@ def test_list_resume_types(cli_runner, db_conn):
         ResumeType(
             id=1,
             name="Backend",
-            created_at=datetime(2026, 12, 1, 10, 30, 0),
-            updated_at=datetime(2026, 12, 1, 10, 30, 0),
+            created_at="2026-12-01",
+            updated_at="2026-12-01",
         ),
         ResumeType(
             id=2,
             name="Data Engineering",
-            created_at=datetime(2026, 12, 1, 10, 30, 0),
-            updated_at=datetime(2026, 12, 1, 10, 30, 0),
+            created_at="2026-12-01",
+            updated_at="2026-12-01",
         ),
     ]
 

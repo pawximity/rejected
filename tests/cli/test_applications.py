@@ -7,6 +7,7 @@ from rejected.exceptions import (
     ResourceNotFoundError,
     ValidationError,
 )
+from rejected.models.application import Application
 
 
 def test_add_application(cli_runner, db_conn):
@@ -28,10 +29,11 @@ def test_add_application(cli_runner, db_conn):
                 "add",
                 "Acme",
                 "Software Engineer",
-                "12/16/2026",
                 "Backend",
                 "--source",
                 "LinkedIn",
+                "--applied-at",
+                "12/16/2026",
             ],
         )
 
@@ -67,8 +69,9 @@ def test_add_application_without_source(cli_runner, db_conn):
                 "add",
                 "Acme",
                 "Software Engineer",
-                "12/16/2026",
                 "Backend",
+                "--applied-at",
+                "12/16/2026",
             ],
         )
 
@@ -108,8 +111,9 @@ def test_add_handles_service_errors(cli_runner, db_conn, exception):
                 "add",
                 "Acme",
                 "Software Engineer",
-                "12/16/2026",
                 "Backend",
+                "--applied-at",
+                "12/16/2026",
             ],
         )
 
@@ -123,7 +127,7 @@ def test_list_applications(cli_runner, db_conn):
             id=1,
             company="Acme",
             role="Software Engineer",
-            applied_at="2026-12-14",
+            applied_at="2026-12-20",
             resume_type_id=1,
             source="LinkedIn",
         ),
@@ -131,7 +135,7 @@ def test_list_applications(cli_runner, db_conn):
             id=2,
             company="Example Corp",
             role="Data Engineer",
-            applied_at="2026-12-16",
+            applied_at="2026-12-20",
             resume_type_id=2,
             source="Indeed",
         ),
@@ -203,8 +207,9 @@ def test_update_application(cli_runner, db_conn):
                 "1",
                 "Acme",
                 "Senior Software Engineer",
-                "12/16/2026",
                 "Backend",
+                "--applied-at",
+                "12/16/2026",
                 "--source",
                 "LinkedIn",
             ],
@@ -249,7 +254,6 @@ def test_update_handles_service_errors(cli_runner, db_conn, exception):
                 "1",
                 "Acme",
                 "Software Engineer",
-                "12/16/2026",
                 "Backend",
             ],
         )
@@ -322,3 +326,88 @@ def test_invalid_application_id(cli_runner, args):
 
     assert result.exit_code == 2
     tx.assert_not_called()
+
+
+def test_list_applications_with_null_applied_at(cli_runner, db_conn):
+    application = Application(
+        id=1,
+        company="Acme",
+        role="Software Engineer",
+        applied_at=None,
+        resume_type_id=1,
+        source="LinkedIn",
+        created_at="2026-12-20",
+        updated_at="2026-12-20",
+    )
+
+    with (
+        patch.object(applications, "transaction") as transaction,
+        patch.object(
+            applications.application_service,
+            "list_all",
+            return_value=[application],
+        ) as list_all,
+    ):
+        transaction.return_value.__enter__.return_value = db_conn
+
+        result = cli_runner.invoke(
+            applications.app,
+            ["list"],
+            terminal_width=160,
+        )
+
+        assert result.exit_code == 0
+        assert "Acme" in result.output
+        assert "Software Engineer" in result.output
+        assert "—" in result.output
+
+        transaction.assert_called_once_with()
+        list_all.assert_called_once_with(db_conn)
+
+
+def test_add_application_with_null_applied_at(cli_runner, db_conn):
+    application = Application(
+        id=1,
+        company="Acme",
+        role="Software Engineer",
+        applied_at=None,
+        resume_type_id=1,
+        source="LinkedIn",
+        created_at="2026-12-20",
+        updated_at="2026-12-20",
+    )
+
+    with (
+        patch.object(applications, "transaction") as transaction,
+        patch.object(
+            applications.application_service,
+            "create",
+            return_value=application,
+        ) as create,
+    ):
+        transaction.return_value.__enter__.return_value = db_conn
+
+        result = cli_runner.invoke(
+            applications.app,
+            [
+                "add",
+                "Acme",
+                "Software Engineer",
+                "Backend",
+                "--source",
+                "LinkedIn",
+            ],
+        )
+
+        assert result.exit_code == 0
+
+        transaction.assert_called_once_with()
+
+        create.assert_called_once_with(
+            db_conn,
+            "Acme",
+            "Software Engineer",
+            None,
+            "Backend",
+            "LinkedIn",
+        )

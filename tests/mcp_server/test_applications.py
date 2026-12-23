@@ -1,4 +1,3 @@
-from datetime import datetime
 from unittest.mock import patch
 
 import pytest
@@ -15,11 +14,11 @@ def application():
         id=1,
         company="Acme",
         role="Software Engineer",
-        applied_at=datetime(2026, 12, 20),
+        applied_at="2026-12-20",
         resume_type_id=1,
         source="LinkedIn",
-        created_at=datetime(2026, 12, 20),
-        updated_at=datetime(2026, 12, 20),
+        created_at="2026-12-20",
+        updated_at="2026-12-20",
     )
 
 
@@ -366,3 +365,93 @@ def test_remove_application_unexpected_error(db_conn):
             applications.remove(1)
 
         assert str(exc_info.value) == "Unable to remove application."
+
+
+def test_add_application_with_null_applied_at(db_conn):
+    application = Application(
+        id=1,
+        company="Acme",
+        role="Software Engineer",
+        applied_at=None,
+        resume_type_id=1,
+        source="LinkedIn",
+        created_at="2026-12-20",
+        updated_at="2026-12-20",
+    )
+
+    with (
+        patch.object(applications, "transaction") as transaction,
+        patch.object(
+            applications.application_service,
+            "create",
+            return_value=application,
+        ) as create,
+    ):
+        transaction.return_value.__enter__.return_value = db_conn
+
+        result = applications.add(
+            company="Acme",
+            role="Software Engineer",
+            resume_type="Backend",
+            source="LinkedIn",
+        )
+
+        assert result == application
+        assert result.applied_at is None
+
+        transaction.assert_called_once_with()
+
+        create.assert_called_once_with(
+            db_conn,
+            "Acme",
+            "Software Engineer",
+            None,
+            "Backend",
+            "LinkedIn",
+        )
+
+
+def test_update_application_with_null_applied_at(db_conn):
+    application = Application(
+        id=1,
+        company="Acme",
+        role="Software Engineer",
+        applied_at=None,
+        resume_type_id=1,
+        source="LinkedIn",
+        created_at="2026-12-20",
+        updated_at="2026-12-20",
+    )
+
+    with (
+        patch.object(applications, "transaction") as transaction,
+        patch.object(
+            applications.application_service,
+            "update",
+            return_value=application,
+        ) as update,
+    ):
+        transaction.return_value.__enter__.return_value = db_conn
+
+        result = applications.update(
+            application_id=1,
+            company="Acme",
+            role="Software Engineer",
+            resume_type="Backend",
+            source="LinkedIn",
+        )
+
+        assert result == application
+        assert result.applied_at is None
+
+        transaction.assert_called_once_with()
+
+        update.assert_called_once_with(
+            db_conn,
+            1,
+            "Acme",
+            "Software Engineer",
+            None,
+            "Backend",
+            "LinkedIn",
+        )

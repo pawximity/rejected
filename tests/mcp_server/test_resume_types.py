@@ -1,4 +1,3 @@
-from datetime import datetime
 from unittest.mock import patch
 
 import pytest
@@ -14,8 +13,8 @@ def resume_type():
     return ResumeType(
         id=1,
         name="Backend",
-        created_at=datetime(2026, 12, 20),
-        updated_at=datetime(2026, 12, 20),
+        created_at="2026-12-20",
+        updated_at="2026-12-20",
     )
 
 

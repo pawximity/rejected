@@ -22,11 +22,13 @@ def create(
     conn: sqlite3.Connection,
     company: str,
     role: str,
-    applied_at: str,
+    applied_at: str | None,
     resume_type_name: str,
-    source: str = None,
+    source: str | None,
 ) -> Application:
-    normalized_applied_at = normalize_date(applied_at)
+    normalized_applied_at = None
+    if applied_at:
+        normalized_applied_at = normalize_date(applied_at)
     resume_type = resume_type_repository.find_by_name(conn, resume_type_name)
     if resume_type is None:
         raise ResourceNotFoundError(f"Resume type not found: {resume_type_name}")
@@ -43,11 +45,13 @@ def update(
     application_id: int,
     company: str,
     role: str,
-    applied_at: str,
+    applied_at: str | None,
     resume_type_name: str,
-    source: str = None,
+    source: str | None,
 ) -> Application:
-    normalized_applied_at = normalize_date(applied_at)
+    normalized_applied_at = None
+    if applied_at:
+        normalized_applied_at = normalize_date(applied_at)
     resume_type = resume_type_repository.find_by_name(conn, resume_type_name)
     if resume_type is None:
         raise ResourceNotFoundError(f"Resume type not found: {resume_type_name}")

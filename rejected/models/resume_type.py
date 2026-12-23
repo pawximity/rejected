@@ -1,10 +1,9 @@
 from dataclasses import dataclass
-from datetime import datetime
 
 
 @dataclass
 class ResumeType:
     id: int
     name: str
-    created_at: datetime
-    updated_at: datetime
+    created_at: str
+    updated_at: str

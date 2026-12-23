@@ -100,14 +100,14 @@ def test_list_application_events(cli_runner, db_conn):
             id=1,
             application_id=10,
             event_type="RECRUITER_RESPONSE",
-            occurred_at="2026-12-14",
+            occurred_at="2026-12-16",
             notes="Recruiter reached out",
         ),
         Mock(
             id=2,
             application_id=10,
             event_type="REJECTED",
-            occurred_at="2026-12-16",
+            occurred_at="2026-12-20",
             notes="Received rejection email",
         ),
     ]

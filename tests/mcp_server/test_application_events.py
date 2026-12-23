@@ -1,4 +1,3 @@
-from datetime import datetime
 from unittest.mock import patch
 
 import pytest
@@ -16,10 +15,10 @@ def application_event():
         id=1,
         application_id=1,
         event_type=ApplicationEventType.REJECTED,
-        occurred_at=datetime(2026, 12, 20),
+        occurred_at="2026-12-20",
         notes="Received rejection email",
-        created_at=datetime(2026, 12, 20),
-        updated_at=datetime(2026, 12, 20),
+        created_at="2026-12-20",
+        updated_at="2026-12-20",
     )
 
 

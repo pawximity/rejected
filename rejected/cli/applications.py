@@ -12,7 +12,11 @@ console = Console()
 
 @app.command()
 def add(
-    company: str, role: str, applied_at: str, resume_type: str, source: str = "other"
+    company: str,
+    role: str,
+    resume_type: str,
+    applied_at: str | None = None,
+    source: str = "other",
 ):
     try:
         with transaction() as conn:
@@ -47,7 +51,11 @@ def list():
             str(application.id),
             application.company,
             application.role,
-            application.applied_at,
+            (
+                application.applied_at
+                if application.applied_at is not None
+                else "[dim]—[/dim]"
+            ),
             str(application.resume_type_id or "-"),
         )
 
@@ -71,8 +79,8 @@ def update(
     application_id: int,
     company: str,
     role: str,
-    applied_at: str,
     resume_type: str,
+    applied_at: str | None = None,
     source: str = "other",
 ):
     try:

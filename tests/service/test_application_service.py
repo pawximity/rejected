@@ -128,6 +128,7 @@ def test_create_raises_when_resume_type_not_found(conn):
                 role="Software Engineer",
                 applied_at="01/05/2026",
                 resume_type_name="Backend",
+                source="LinkedIn",
             )
 
     insert.assert_not_called()
@@ -151,6 +152,7 @@ def test_create_raises_for_invalid_date(conn):
                 role="Software Engineer",
                 applied_at="invalid",
                 resume_type_name="Backend",
+                source="LinkedIn",
             )
 
     find_by_name.assert_not_called()
@@ -180,6 +182,7 @@ def test_create_raises_when_insert_returns_none(conn, resume_type):
                 role="Software Engineer",
                 applied_at="01/05/2026",
                 resume_type_name="Backend",
+                source="LinkedIn",
             )
 
 
@@ -245,6 +248,7 @@ def test_update_raises_when_update_returns_none(conn, resume_type):
                 role="Backend Engineer",
                 applied_at="01/05/2026",
                 resume_type_name="Backend",
+                source="LinkedIn",
             )
 
 
@@ -303,3 +307,89 @@ def test_remove_does_not_delete_application_when_event_deletion_fails(conn):
             application_service.remove(conn, 42)
 
     delete_application.assert_not_called()
+
+
+def test_create_application_with_null_applied_at(conn, application, resume_type):
+    application.applied_at = None
+    resume_type.id = 1
+
+    with (
+        patch.object(application_service, "normalize_date") as normalize_date,
+        patch.object(
+            application_service.resume_type_repository,
+            "find_by_name",
+            return_value=resume_type,
+        ) as find_by_name,
+        patch.object(
+            application_service.application_repository,
+            "insert",
+            return_value=application,
+        ) as insert,
+    ):
+        result = application_service.create(
+            conn,
+            "Acme",
+            "Software Engineer",
+            None,
+            "Backend",
+            "LinkedIn",
+        )
+
+        assert result == application
+        assert result.applied_at is None
+
+        normalize_date.assert_not_called()
+        find_by_name.assert_called_once_with(conn, "Backend")
+
+        insert.assert_called_once_with(
+            conn,
+            "Acme",
+            "Software Engineer",
+            None,
+            1,
+            "LinkedIn",
+        )
+
+
+def test_update_application_with_null_applied_at(conn, application, resume_type):
+    resume_type.id = 1
+    application.applied_at = None
+
+    with (
+        patch.object(application_service, "normalize_date") as normalize_date,
+        patch.object(
+            application_service.resume_type_repository,
+            "find_by_name",
+            return_value=resume_type,
+        ) as find_by_name,
+        patch.object(
+            application_service.application_repository,
+            "update",
+            return_value=application,
+        ) as update,
+    ):
+        result = application_service.update(
+            conn,
+            1,
+            "Acme",
+            "Software Engineer",
+            None,
+            "Backend",
+            "LinkedIn",
+        )
+
+        assert result == application
+        assert result.applied_at is None
+
+        normalize_date.assert_not_called()
+        find_by_name.assert_called_once_with(conn, "Backend")
+
+        update.assert_called_once_with(
+            conn,
+            1,
+            "Acme",
+            "Software Engineer",
+            None,
+            1,
+            "LinkedIn",
+        )

@@ -18,7 +18,7 @@ FIND_APPLICATIONS_BY_COMPANY_SQL = """
 FIND_ALL_APPLICATIONS_SQL = """
     SELECT *
     FROM applications
-    ORDER BY applied_at DESC, id DESC
+    ORDER BY COALESCE(applied_at, date(created_at)) DESC, id DESC
 """
 
 INSERT_APPLICATION_SQL = """
@@ -69,9 +69,9 @@ def insert(
     conn: sqlite3.Connection,
     company: str,
     role: str,
-    applied_at: str,
-    resume_type_id: int = None,
-    source: str = None,
+    applied_at: str | None,
+    resume_type_id: int | None,
+    source: str | None,
 ) -> Optional[Application]:
     row = conn.execute(
         INSERT_APPLICATION_SQL,
@@ -85,9 +85,9 @@ def update(
     application_id: int,
     company: str,
     role: str,
-    applied_at: str,
-    resume_type_id: int,
-    source: str = None,
+    applied_at: str | None,
+    resume_type_id: int | None,
+    source: str | None,
 ) -> Optional[Application]:
     row = conn.execute(
         UPDATE_APPLICATION_SQL,
