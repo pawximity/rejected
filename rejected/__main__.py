@@ -4,6 +4,7 @@ from rich.console import Console
 from rejected.cli import (
     application_events,
     applications,
+    industries,
     migrations,
     resume_types,
 )
@@ -20,6 +21,7 @@ app.add_typer(applications.app, name="applications")
 app.add_typer(application_events.app, name="events")
 app.add_typer(resume_types.app, name="resume-types")
 app.add_typer(migrations.app, name="migrate")
+app.add_typer(industries.app, name="industries")
 
 
 REJECTED = r"""

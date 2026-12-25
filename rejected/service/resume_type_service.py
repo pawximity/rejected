@@ -20,14 +20,12 @@ def create(
     resume_type = resume_type_repository.insert(conn, normalized_name)
     if resume_type is None:
         raise RuntimeError(f"Failed to create resume type {normalized_name}")
-
     return resume_type
 
 
 def remove(conn: sqlite3.Connection, resume_type_id: int) -> bool:
     if not resume_type_repository.delete(conn, resume_type_id):
         raise ResourceNotFoundError(f"No resume type found for {resume_type_id}")
-
     return True
 
 
@@ -45,7 +43,6 @@ def update(
     )
     if updated_resume_type is None:
         raise ResourceNotFoundError(f"No resume type found for {resume_type_id}")
-
     return updated_resume_type
 
 

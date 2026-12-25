@@ -16,6 +16,7 @@ def add(
     resume_type: str,
     applied_at: str | None = None,
     source: str = "other",
+    industry: str | None = None,
 ) -> Application:
     """Record a new job application.
 
@@ -26,6 +27,10 @@ def add(
         resume_type: Name of an existing resume type used for the application.
         source: Source of the job posting or application, such as LinkedIn,
             Indeed, company website, or referral. Defaults to "other".
+        industry: Optional industry category associated with the company.
+            Must match an existing industry name. Use list_industries to
+            identify valid categories. Omit if the industry is unknown
+            or cannot be confidently determined.
 
     Returns:
         The newly created application.
@@ -33,7 +38,7 @@ def add(
     try:
         with transaction() as conn:
             return application_service.create(
-                conn, company, role, applied_at, resume_type, source
+                conn, company, role, applied_at, resume_type, source, industry
             )
     except RejectedError as e:
         logger.warning("Failed to add application: %s", e)
@@ -86,6 +91,7 @@ def update(
     resume_type: str,
     applied_at: str | None = None,
     source: str = "other",
+    industry: str | None = None,
 ) -> Application:
     """Update an existing job application.
 
@@ -93,9 +99,14 @@ def update(
         application_id: Unique ID of the existing job application to update.
         company: Updated name of the company.
         role: Updated job title of the position applied for.
-        applied_at: Application submission date in MM/DD/YYYY format.
+        applied_at: Application submission date in MM/DD/YYYY or YYYY-MM-DD format.
         resume_type: Name of an existing resume type used for the application.
         source: Source of the job posting or application. Defaults to "other".
+        industry: Optional industry category associated with the company.
+            Must match an existing industry name. Use list_industries to
+            identify valid categories. Preserve the existing industry
+            unless intentionally changing it. Omit or provide None to
+            clear the industry.
 
     Returns:
         The updated application.
@@ -106,7 +117,14 @@ def update(
     try:
         with transaction() as conn:
             return application_service.update(
-                conn, application_id, company, role, applied_at, resume_type, source
+                conn,
+                application_id,
+                company,
+                role,
+                applied_at,
+                resume_type,
+                source,
+                industry,
             )
     except RejectedError as e:
         logger.warning("Failed to update application: %s", e)

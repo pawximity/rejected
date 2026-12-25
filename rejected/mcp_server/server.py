@@ -5,6 +5,7 @@ from mcp.server import MCPServer
 from rejected.mcp_server import (
     application_events,
     applications,
+    industries,
     resume_types,
 )
 
@@ -29,6 +30,12 @@ mcp.add_tool(resume_types.add, name="add_resume_type")
 mcp.add_tool(resume_types.list, name="list_resume_types")
 mcp.add_tool(resume_types.remove, name="remove_resume_type")
 mcp.add_tool(resume_types.update, name="update_resume_type")
+
+# industries
+mcp.add_tool(industries.add, name="add_industry")
+mcp.add_tool(industries.list, name="list_industries")
+mcp.add_tool(industries.remove, name="remove_industry")
+mcp.add_tool(industries.update, name="update_industry")
 
 
 @mcp.tool()

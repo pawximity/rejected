@@ -23,6 +23,11 @@ def resume_type():
     return Mock(id=1)
 
 
+@pytest.fixture
+def industry():
+    return Mock(id=1)
+
+
 def test_list_returns_applications(conn, application):
     with patch.object(
         application_service.application_repository,
@@ -70,18 +75,23 @@ def test_list_by_company_raises_when_no_applications_found(conn):
         find_by_company.assert_called_once_with(conn, "Oracle")
 
 
-def test_create_returns_application(conn, application, resume_type):
+def test_create_returns_application(conn, application, resume_type, industry):
     with (
         patch.object(
             application_service.resume_type_repository,
             "find_by_name",
             return_value=resume_type,
-        ) as find_by_name,
+        ) as find_resume_by_name,
         patch.object(
             application_service.application_repository,
             "insert",
             return_value=application,
         ) as insert,
+        patch.object(
+            application_service.industry_repository,
+            "find_by_name",
+            return_value=industry,
+        ) as find_industry_by_name,
     ):
         result = application_service.create(
             conn,
@@ -90,11 +100,13 @@ def test_create_returns_application(conn, application, resume_type):
             applied_at="1/5/2026",
             resume_type_name="Backend",
             source="LinkedIn",
+            industry_name="Finance",
         )
 
     assert result is application
 
-    find_by_name.assert_called_once_with(conn, "Backend")
+    find_resume_by_name.assert_called_once_with(conn, "Backend")
+    find_industry_by_name.assert_called_once_with(conn, "Finance")
 
     insert.assert_called_once_with(
         conn,
@@ -103,6 +115,7 @@ def test_create_returns_application(conn, application, resume_type):
         "2026-01-05",
         resume_type.id,
         "LinkedIn",
+        industry.id,
     )
 
 
@@ -117,6 +130,10 @@ def test_create_raises_when_resume_type_not_found(conn):
             application_service.application_repository,
             "insert",
         ) as insert,
+        patch.object(
+            application_service.industry_repository,
+            "find_by_name",
+        ) as find_industry_by_name,
     ):
         with pytest.raises(
             ResourceNotFoundError,
@@ -129,9 +146,11 @@ def test_create_raises_when_resume_type_not_found(conn):
                 applied_at="01/05/2026",
                 resume_type_name="Backend",
                 source="LinkedIn",
+                industry_name="Finance",
             )
 
     insert.assert_not_called()
+    find_industry_by_name.assert_not_called()
 
 
 def test_create_raises_for_invalid_date(conn):
@@ -139,11 +158,15 @@ def test_create_raises_for_invalid_date(conn):
         patch.object(
             application_service.resume_type_repository,
             "find_by_name",
-        ) as find_by_name,
+        ) as find_resume_by_name,
         patch.object(
             application_service.application_repository,
             "insert",
         ) as insert,
+        patch.object(
+            application_service.industry_repository,
+            "find_by_name",
+        ) as find_industry_by_name,
     ):
         with pytest.raises(ValidationError):
             application_service.create(
@@ -153,13 +176,15 @@ def test_create_raises_for_invalid_date(conn):
                 applied_at="invalid",
                 resume_type_name="Backend",
                 source="LinkedIn",
+                industry_name="Finance",
             )
 
-    find_by_name.assert_not_called()
+    find_resume_by_name.assert_not_called()
+    find_industry_by_name.assert_not_called()
     insert.assert_not_called()
 
 
-def test_create_raises_when_insert_returns_none(conn, resume_type):
+def test_create_raises_when_insert_returns_none(conn, resume_type, industry):
     with (
         patch.object(
             application_service.resume_type_repository,
@@ -170,6 +195,11 @@ def test_create_raises_when_insert_returns_none(conn, resume_type):
             application_service.application_repository,
             "insert",
             return_value=None,
+        ),
+        patch.object(
+            application_service.industry_repository,
+            "find_by_name",
+            return_value=industry,
         ),
     ):
         with pytest.raises(
@@ -183,21 +213,27 @@ def test_create_raises_when_insert_returns_none(conn, resume_type):
                 applied_at="01/05/2026",
                 resume_type_name="Backend",
                 source="LinkedIn",
+                industry_name="Finance",
             )
 
 
-def test_update_returns_application(conn, application, resume_type):
+def test_update_returns_application(conn, application, resume_type, industry):
     with (
         patch.object(
             application_service.resume_type_repository,
             "find_by_name",
             return_value=resume_type,
-        ) as find_by_name,
+        ) as find_resume_by_name,
         patch.object(
             application_service.application_repository,
             "update",
             return_value=application,
         ) as update,
+        patch.object(
+            application_service.industry_repository,
+            "find_by_name",
+            return_value=industry,
+        ) as find_industry_by_name,
     ):
         result = application_service.update(
             conn,
@@ -207,11 +243,13 @@ def test_update_returns_application(conn, application, resume_type):
             applied_at="1/5/2026",
             resume_type_name="Backend",
             source="LinkedIn",
+            industry_name="Finance",
         )
 
     assert result is application
 
-    find_by_name.assert_called_once_with(conn, "Backend")
+    find_resume_by_name.assert_called_once_with(conn, "Backend")
+    find_industry_by_name.assert_called_once_with(conn, "Finance")
 
     update.assert_called_once_with(
         conn,
@@ -221,10 +259,11 @@ def test_update_returns_application(conn, application, resume_type):
         "2026-01-05",
         resume_type.id,
         "LinkedIn",
+        industry.id,
     )
 
 
-def test_update_raises_when_update_returns_none(conn, resume_type):
+def test_update_raises_when_update_returns_none(conn, resume_type, industry):
     with (
         patch.object(
             application_service.resume_type_repository,
@@ -235,6 +274,11 @@ def test_update_raises_when_update_returns_none(conn, resume_type):
             application_service.application_repository,
             "update",
             return_value=None,
+        ),
+        patch.object(
+            application_service.industry_repository,
+            "find_by_name",
+            return_value=industry,
         ),
     ):
         with pytest.raises(
@@ -249,6 +293,7 @@ def test_update_raises_when_update_returns_none(conn, resume_type):
                 applied_at="01/05/2026",
                 resume_type_name="Backend",
                 source="LinkedIn",
+                industry_name="Finance",
             )
 
 
@@ -309,7 +354,9 @@ def test_remove_does_not_delete_application_when_event_deletion_fails(conn):
     delete_application.assert_not_called()
 
 
-def test_create_application_with_null_applied_at(conn, application, resume_type):
+def test_create_application_with_null_applied_at(
+    conn, application, resume_type, industry
+):
     application.applied_at = None
     resume_type.id = 1
 
@@ -319,39 +366,43 @@ def test_create_application_with_null_applied_at(conn, application, resume_type)
             application_service.resume_type_repository,
             "find_by_name",
             return_value=resume_type,
-        ) as find_by_name,
+        ) as find_resume_by_name,
         patch.object(
             application_service.application_repository,
             "insert",
             return_value=application,
         ) as insert,
+        patch.object(
+            application_service.industry_repository,
+            "find_by_name",
+            return_value=industry,
+        ) as find_industry_by_name,
     ):
         result = application_service.create(
-            conn,
-            "Acme",
-            "Software Engineer",
-            None,
-            "Backend",
-            "LinkedIn",
+            conn, "Acme", "Software Engineer", None, "Backend", "LinkedIn", "Finance"
         )
 
         assert result == application
         assert result.applied_at is None
 
         normalize_date.assert_not_called()
-        find_by_name.assert_called_once_with(conn, "Backend")
+        find_resume_by_name.assert_called_once_with(conn, "Backend")
+        find_industry_by_name.assert_called_once_with(conn, "Finance")
 
         insert.assert_called_once_with(
             conn,
             "Acme",
             "Software Engineer",
             None,
-            1,
+            resume_type.id,
             "LinkedIn",
+            industry.id,
         )
 
 
-def test_update_application_with_null_applied_at(conn, application, resume_type):
+def test_update_application_with_null_applied_at(
+    conn, application, resume_type, industry
+):
     resume_type.id = 1
     application.applied_at = None
 
@@ -361,12 +412,17 @@ def test_update_application_with_null_applied_at(conn, application, resume_type)
             application_service.resume_type_repository,
             "find_by_name",
             return_value=resume_type,
-        ) as find_by_name,
+        ) as find_resume_by_name,
         patch.object(
             application_service.application_repository,
             "update",
             return_value=application,
         ) as update,
+        patch.object(
+            application_service.industry_repository,
+            "find_by_name",
+            return_value=industry,
+        ) as find_industry_by_name,
     ):
         result = application_service.update(
             conn,
@@ -376,13 +432,15 @@ def test_update_application_with_null_applied_at(conn, application, resume_type)
             None,
             "Backend",
             "LinkedIn",
+            "Finance",
         )
 
         assert result == application
         assert result.applied_at is None
 
         normalize_date.assert_not_called()
-        find_by_name.assert_called_once_with(conn, "Backend")
+        find_resume_by_name.assert_called_once_with(conn, "Backend")
+        find_industry_by_name.assert_called_once_with(conn, "Finance")
 
         update.assert_called_once_with(
             conn,
@@ -390,6 +448,7 @@ def test_update_application_with_null_applied_at(conn, application, resume_type)
             "Acme",
             "Software Engineer",
             None,
-            1,
+            resume_type.id,
             "LinkedIn",
+            industry.id,
         )

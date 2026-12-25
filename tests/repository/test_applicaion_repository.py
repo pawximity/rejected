@@ -6,7 +6,7 @@ from rejected.models.application import Application
 from rejected.repository import application_repository
 
 
-def test_insert_returns_application(migrated_db_conn, resume_type_id):
+def test_insert_returns_application(migrated_db_conn, resume_type_id, industry_id):
     result = application_repository.insert(
         migrated_db_conn,
         "Acme",
@@ -14,6 +14,7 @@ def test_insert_returns_application(migrated_db_conn, resume_type_id):
         "2026-12-09",
         resume_type_id,
         "LinkedIn",
+        industry_id,
     )
 
     assert isinstance(result, Application)
@@ -23,9 +24,10 @@ def test_insert_returns_application(migrated_db_conn, resume_type_id):
     assert result.applied_at == "2026-12-09"
     assert result.resume_type_id == resume_type_id
     assert result.source == "LinkedIn"
+    assert result.industry_id == industry_id
 
 
-def test_insert_persists_application(migrated_db_conn, resume_type_id):
+def test_insert_persists_application(migrated_db_conn, resume_type_id, industry_id):
     application = application_repository.insert(
         migrated_db_conn,
         "Acme",
@@ -33,6 +35,7 @@ def test_insert_persists_application(migrated_db_conn, resume_type_id):
         "2026-12-09",
         resume_type_id,
         "LinkedIn",
+        industry_id,
     )
 
     row = migrated_db_conn.execute(
@@ -44,6 +47,7 @@ def test_insert_persists_application(migrated_db_conn, resume_type_id):
     assert row["company"] == "Acme"
     assert row["role"] == "Software Engineer"
     assert row["resume_type_id"] == resume_type_id
+    assert row["industry_id"] == industry_id
 
 
 def test_insert_rejects_invalid_resume_type(migrated_db_conn):
@@ -55,6 +59,7 @@ def test_insert_rejects_invalid_resume_type(migrated_db_conn):
             "2026-12-09",
             999,
             "LinkedIn",
+            999,
         )
 
 
@@ -140,7 +145,10 @@ def test_find_by_company_returns_empty_list(migrated_db_conn):
 
 
 def test_update_returns_updated_application(
-    migrated_db_conn, application_id, resume_type_id
+    migrated_db_conn,
+    application_id,
+    resume_type_id,
+    industry_id,
 ):
     result = application_repository.update(
         migrated_db_conn,
@@ -150,6 +158,7 @@ def test_update_returns_updated_application(
         "2026-12-10",
         resume_type_id,
         "Referral",
+        industry_id,
     )
 
     assert isinstance(result, Application)
@@ -158,6 +167,7 @@ def test_update_returns_updated_application(
     assert result.role == "Senior Software Engineer"
     assert result.applied_at == "2026-12-10"
     assert result.source == "Referral"
+    assert result.industry_id == industry_id
 
     row = migrated_db_conn.execute(
         "SELECT * FROM applications WHERE id = ?",
@@ -168,9 +178,12 @@ def test_update_returns_updated_application(
     assert row["role"] == "Senior Software Engineer"
     assert row["applied_at"] == "2026-12-10"
     assert row["source"] == "Referral"
+    assert row["industry_id"] == industry_id
 
 
-def test_update_returns_none_for_missing_application(migrated_db_conn, resume_type_id):
+def test_update_returns_none_for_missing_application(
+    migrated_db_conn, resume_type_id, industry_id
+):
     result = application_repository.update(
         migrated_db_conn,
         999,
@@ -179,6 +192,7 @@ def test_update_returns_none_for_missing_application(migrated_db_conn, resume_ty
         "2026-12-09",
         resume_type_id,
         "LinkedIn",
+        industry_id,
     )
 
     assert result is None
@@ -203,7 +217,7 @@ def test_delete_returns_false_for_missing_application(migrated_db_conn):
     assert result is False
 
 
-def test_insert_does_not_commit(migrated_db_conn, resume_type_id):
+def test_insert_does_not_commit(migrated_db_conn, resume_type_id, industry_id):
     migrated_db_conn.commit()
 
     application = application_repository.insert(
@@ -213,6 +227,7 @@ def test_insert_does_not_commit(migrated_db_conn, resume_type_id):
         "2026-12-09",
         resume_type_id,
         "LinkedIn",
+        industry_id,
     )
 
     migrated_db_conn.rollback()
@@ -225,7 +240,9 @@ def test_insert_does_not_commit(migrated_db_conn, resume_type_id):
     assert row is None
 
 
-def test_insert_application_with_null_applied_at(migrated_db_conn, resume_type_id):
+def test_insert_application_with_null_applied_at(
+    migrated_db_conn, resume_type_id, industry_id
+):
     application = application_repository.insert(
         migrated_db_conn,
         "Acme",
@@ -233,6 +250,7 @@ def test_insert_application_with_null_applied_at(migrated_db_conn, resume_type_i
         None,
         resume_type_id,
         "LinkedIn",
+        industry_id,
     )
 
     assert application is not None
@@ -371,7 +389,9 @@ def test_find_all_orders_by_id_desc_when_sort_key_ties(
     assert [app.company for app in result] == ["Third", "Second", "First"]
 
 
-def test_update_application_with_null_applied_at(migrated_db_conn, resume_type_id):
+def test_update_application_with_null_applied_at(
+    migrated_db_conn, resume_type_id, industry_id
+):
     application = application_repository.insert(
         migrated_db_conn,
         "Acme",
@@ -379,6 +399,7 @@ def test_update_application_with_null_applied_at(migrated_db_conn, resume_type_i
         "2026-12-20",
         resume_type_id,
         "LinkedIn",
+        industry_id,
     )
     assert application is not None
     assert application.applied_at is not None
@@ -391,6 +412,7 @@ def test_update_application_with_null_applied_at(migrated_db_conn, resume_type_i
         None,
         resume_type_id,
         "LinkedIn",
+        industry_id,
     )
 
     assert updated_application is not None

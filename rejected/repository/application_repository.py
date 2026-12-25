@@ -1,5 +1,4 @@
 import sqlite3
-from typing import Optional
 
 from rejected.models.application import Application
 
@@ -23,9 +22,9 @@ FIND_ALL_APPLICATIONS_SQL = """
 
 INSERT_APPLICATION_SQL = """
     INSERT INTO applications (
-        company, role, applied_at, resume_type_id, source
+        company, role, applied_at, resume_type_id, source, industry_id
     )
-    VALUES (?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?)
     RETURNING *
 """
 
@@ -36,6 +35,7 @@ UPDATE_APPLICATION_SQL = """
         applied_at = ?,
         resume_type_id = ?,
         source = ?,
+        industry_id = ?,
         updated_at = CURRENT_TIMESTAMP
     WHERE id = ?
     RETURNING *
@@ -47,7 +47,7 @@ DELETE_APPLICATION_SQL = """
 """
 
 
-def find(conn: sqlite3.Connection, application_id: int) -> Optional[Application]:
+def find(conn: sqlite3.Connection, application_id: int) -> Application | None:
     row = conn.execute(
         FIND_APPLICATION_SQL,
         (application_id,),
@@ -72,10 +72,11 @@ def insert(
     applied_at: str | None,
     resume_type_id: int | None,
     source: str | None,
-) -> Optional[Application]:
+    industry_id: int | None,
+) -> Application | None:
     row = conn.execute(
         INSERT_APPLICATION_SQL,
-        (company, role, applied_at, resume_type_id, source),
+        (company, role, applied_at, resume_type_id, source, industry_id),
     ).fetchone()
     return Application(**dict(row)) if row else None
 
@@ -88,10 +89,19 @@ def update(
     applied_at: str | None,
     resume_type_id: int | None,
     source: str | None,
-) -> Optional[Application]:
+    industry_id: int | None,
+) -> Application | None:
     row = conn.execute(
         UPDATE_APPLICATION_SQL,
-        (company, role, applied_at, resume_type_id, source, application_id),
+        (
+            company,
+            role,
+            applied_at,
+            resume_type_id,
+            source,
+            industry_id,
+            application_id,
+        ),
     ).fetchone()
     return Application(**dict(row)) if row else None
 

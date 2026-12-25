@@ -40,7 +40,17 @@ def resume_type_id(migrated_db_conn):
 
 
 @pytest.fixture
-def application_id(migrated_db_conn, resume_type_id):
+def industry_id(migrated_db_conn):
+    cursor = migrated_db_conn.execute(
+        "INSERT INTO industries (name) VALUES (?)",
+        ("Finance",),
+    )
+
+    return cursor.lastrowid
+
+
+@pytest.fixture
+def application_id(migrated_db_conn, resume_type_id, industry_id):
     cursor = migrated_db_conn.execute(
         """
         INSERT INTO applications (
@@ -48,9 +58,10 @@ def application_id(migrated_db_conn, resume_type_id):
             role,
             applied_at,
             resume_type_id,
-            source
+            source,
+            industry_id
         )
-        VALUES (?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?)
         """,
         (
             "Acme",
@@ -58,6 +69,7 @@ def application_id(migrated_db_conn, resume_type_id):
             "2026-12-01",
             resume_type_id,
             "LinkedIn",
+            industry_id,
         ),
     )
 

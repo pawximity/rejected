@@ -1,6 +1,7 @@
 from unittest.mock import Mock, patch
 
 import pytest
+from rich.console import Console
 
 from rejected.cli import applications
 from rejected.exceptions import (
@@ -34,6 +35,8 @@ def test_add_application(cli_runner, db_conn):
                 "LinkedIn",
                 "--applied-at",
                 "12/16/2026",
+                "--industry",
+                "Finance",
             ],
         )
 
@@ -47,6 +50,7 @@ def test_add_application(cli_runner, db_conn):
         "12/16/2026",
         "Backend",
         "LinkedIn",
+        "Finance",
     )
 
 
@@ -72,6 +76,8 @@ def test_add_application_without_source(cli_runner, db_conn):
                 "Backend",
                 "--applied-at",
                 "12/16/2026",
+                "--industry",
+                "Finance",
             ],
         )
 
@@ -84,6 +90,7 @@ def test_add_application_without_source(cli_runner, db_conn):
         "12/16/2026",
         "Backend",
         "other",
+        "Finance",
     )
 
 
@@ -130,14 +137,16 @@ def test_list_applications(cli_runner, db_conn):
             applied_at="2026-12-20",
             resume_type_id=1,
             source="LinkedIn",
+            industry_id=2,
         ),
         Mock(
             id=2,
             company="Example Corp",
             role="Data Engineer",
             applied_at="2026-12-20",
-            resume_type_id=2,
+            resume_type_id=3,
             source="Indeed",
+            industry_id=4,
         ),
     ]
 
@@ -148,6 +157,11 @@ def test_list_applications(cli_runner, db_conn):
             "list_all",
             return_value=records,
         ) as list_all,
+        patch.object(
+            applications,
+            "console",
+            Console(width=160),
+        ),
     ):
         tx.return_value.__enter__.return_value = db_conn
 
@@ -156,12 +170,15 @@ def test_list_applications(cli_runner, db_conn):
             ["list"],
             terminal_width=160,
         )
+        print(result.output)
 
     assert result.exit_code == 0
     assert "Acme" in result.output
     assert "Software Engineer" in result.output
     assert "Example Corp" in result.output
     assert "Data Engineer" in result.output
+    assert "1" in result.output
+    assert "2" in result.output
 
     list_all.assert_called_once_with(db_conn)
 
@@ -212,6 +229,8 @@ def test_update_application(cli_runner, db_conn):
                 "12/16/2026",
                 "--source",
                 "LinkedIn",
+                "--industry",
+                "Finance",
             ],
         )
 
@@ -226,6 +245,7 @@ def test_update_application(cli_runner, db_conn):
         "12/16/2026",
         "Backend",
         "LinkedIn",
+        "Finance",
     )
 
 
@@ -336,6 +356,7 @@ def test_list_applications_with_null_applied_at(cli_runner, db_conn):
         applied_at=None,
         resume_type_id=1,
         source="LinkedIn",
+        industry_id=1,
         created_at="2026-12-20",
         updated_at="2026-12-20",
     )
@@ -373,6 +394,7 @@ def test_add_application_with_null_applied_at(cli_runner, db_conn):
         applied_at=None,
         resume_type_id=1,
         source="LinkedIn",
+        industry_id=1,
         created_at="2026-12-20",
         updated_at="2026-12-20",
     )
@@ -396,6 +418,8 @@ def test_add_application_with_null_applied_at(cli_runner, db_conn):
                 "Backend",
                 "--source",
                 "LinkedIn",
+                "--industry",
+                "Finance",
             ],
         )
 
@@ -410,4 +434,93 @@ def test_add_application_with_null_applied_at(cli_runner, db_conn):
             None,
             "Backend",
             "LinkedIn",
+            "Finance",
         )
+
+
+def test_add_application_with_unknown_industry(cli_runner, db_conn):
+    exception = ResourceNotFoundError("Industry 'Nonexistent' not found.")
+
+    with (
+        patch.object(applications, "transaction") as tx,
+        patch.object(
+            applications.application_service,
+            "create",
+            side_effect=exception,
+        ) as create,
+    ):
+        tx.return_value.__enter__.return_value = db_conn
+
+        result = cli_runner.invoke(
+            applications.app,
+            [
+                "add",
+                "Acme",
+                "Software Engineer",
+                "Backend",
+                "--applied-at",
+                "12/20/2026",
+                "--source",
+                "LinkedIn",
+                "--industry",
+                "Nonexistent",
+            ],
+        )
+
+    assert result.exit_code == 1
+    assert str(exception) in result.output
+
+    create.assert_called_once_with(
+        db_conn,
+        "Acme",
+        "Software Engineer",
+        "12/20/2026",
+        "Backend",
+        "LinkedIn",
+        "Nonexistent",
+    )
+
+
+def test_update_application_with_unknown_industry(cli_runner, db_conn):
+    exception = ResourceNotFoundError("Industry 'Nonexistent' not found.")
+
+    with (
+        patch.object(applications, "transaction") as tx,
+        patch.object(
+            applications.application_service,
+            "update",
+            side_effect=exception,
+        ) as update,
+    ):
+        tx.return_value.__enter__.return_value = db_conn
+
+        result = cli_runner.invoke(
+            applications.app,
+            [
+                "update",
+                "1",
+                "Acme",
+                "Software Engineer",
+                "Backend",
+                "--applied-at",
+                "12/20/2026",
+                "--source",
+                "LinkedIn",
+                "--industry",
+                "Nonexistent",
+            ],
+        )
+
+    assert result.exit_code == 1
+    assert str(exception) in result.output
+
+    update.assert_called_once_with(
+        db_conn,
+        1,
+        "Acme",
+        "Software Engineer",
+        "12/20/2026",
+        "Backend",
+        "LinkedIn",
+        "Nonexistent",
+    )

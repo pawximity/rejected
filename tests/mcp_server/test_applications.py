@@ -19,6 +19,7 @@ def application():
         source="LinkedIn",
         created_at="2026-12-20",
         updated_at="2026-12-20",
+        industry_id=1,
     )
 
 
@@ -39,6 +40,7 @@ def test_add_application(db_conn, application):
             applied_at="12/20/2026",
             resume_type="Backend",
             source="LinkedIn",
+            industry="Finance",
         )
 
         assert result == application
@@ -52,6 +54,7 @@ def test_add_application(db_conn, application):
             "12/20/2026",
             "Backend",
             "LinkedIn",
+            "Finance",
         )
 
 
@@ -73,6 +76,7 @@ def test_add_application_default_source(db_conn, application):
             role="Software Engineer",
             applied_at="12/20/2026",
             resume_type="Backend",
+            industry="Finance",
         )
 
         assert result == application
@@ -84,6 +88,7 @@ def test_add_application_default_source(db_conn, application):
             "12/20/2026",
             "Backend",
             "other",
+            "Finance",
         )
 
 
@@ -211,6 +216,7 @@ def test_update_application(db_conn, application):
             applied_at="12/20/2026",
             resume_type="Backend",
             source="LinkedIn",
+            industry="Finance",
         )
 
         assert result == application
@@ -225,6 +231,7 @@ def test_update_application(db_conn, application):
             "12/20/2026",
             "Backend",
             "LinkedIn",
+            "Finance",
         )
 
 
@@ -247,6 +254,7 @@ def test_update_application_default_source(db_conn, application):
             role="Software Engineer",
             applied_at="12/20/2026",
             resume_type="Backend",
+            industry="Finance",
         )
 
         assert result == application
@@ -259,6 +267,7 @@ def test_update_application_default_source(db_conn, application):
             "12/20/2026",
             "Backend",
             "other",
+            "Finance",
         )
 
 
@@ -377,6 +386,7 @@ def test_add_application_with_null_applied_at(db_conn):
         source="LinkedIn",
         created_at="2026-12-20",
         updated_at="2026-12-20",
+        industry_id=1,
     )
 
     with (
@@ -394,6 +404,7 @@ def test_add_application_with_null_applied_at(db_conn):
             role="Software Engineer",
             resume_type="Backend",
             source="LinkedIn",
+            industry="Finance",
         )
 
         assert result == application
@@ -408,6 +419,7 @@ def test_add_application_with_null_applied_at(db_conn):
             None,
             "Backend",
             "LinkedIn",
+            "Finance",
         )
 
 
@@ -421,6 +433,7 @@ def test_update_application_with_null_applied_at(db_conn):
         source="LinkedIn",
         created_at="2026-12-20",
         updated_at="2026-12-20",
+        industry_id=1,
     )
 
     with (
@@ -439,6 +452,7 @@ def test_update_application_with_null_applied_at(db_conn):
             role="Software Engineer",
             resume_type="Backend",
             source="LinkedIn",
+            industry="Finance",
         )
 
         assert result == application
@@ -454,4 +468,81 @@ def test_update_application_with_null_applied_at(db_conn):
             None,
             "Backend",
             "LinkedIn",
+            "Finance",
+        )
+
+
+def test_add_application_with_unknown_industry(db_conn):
+    exception = ResourceNotFoundError("Industry 'Nonexistent' not found.")
+
+    with (
+        patch.object(applications, "transaction") as transaction,
+        patch.object(
+            applications.application_service,
+            "create",
+            side_effect=exception,
+        ) as create,
+    ):
+        transaction.return_value.__enter__.return_value = db_conn
+
+        with pytest.raises(ToolError) as exc_info:
+            applications.add(
+                company="Acme",
+                role="Software Engineer",
+                resume_type="Backend",
+                applied_at="12/20/2026",
+                source="LinkedIn",
+                industry="Nonexistent",
+            )
+
+        assert str(exc_info.value) == str(exception)
+
+        transaction.assert_called_once_with()
+        create.assert_called_once_with(
+            db_conn,
+            "Acme",
+            "Software Engineer",
+            "12/20/2026",
+            "Backend",
+            "LinkedIn",
+            "Nonexistent",
+        )
+
+
+def test_update_application_with_unknown_industry(db_conn):
+    exception = ResourceNotFoundError("Industry 'Nonexistent' not found.")
+
+    with (
+        patch.object(applications, "transaction") as transaction,
+        patch.object(
+            applications.application_service,
+            "update",
+            side_effect=exception,
+        ) as update,
+    ):
+        transaction.return_value.__enter__.return_value = db_conn
+
+        with pytest.raises(ToolError) as exc_info:
+            applications.update(
+                application_id=1,
+                company="Acme",
+                role="Software Engineer",
+                resume_type="Backend",
+                applied_at="12/20/2026",
+                source="LinkedIn",
+                industry="Nonexistent",
+            )
+
+        assert str(exc_info.value) == str(exception)
+
+        transaction.assert_called_once_with()
+        update.assert_called_once_with(
+            db_conn,
+            1,
+            "Acme",
+            "Software Engineer",
+            "12/20/2026",
+            "Backend",
+            "LinkedIn",
+            "Nonexistent",
         )

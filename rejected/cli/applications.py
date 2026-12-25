@@ -17,11 +17,12 @@ def add(
     resume_type: str,
     applied_at: str | None = None,
     source: str = "other",
+    industry: str | None = None,
 ):
     try:
         with transaction() as conn:
             application = application_service.create(
-                conn, company, role, applied_at, resume_type, source
+                conn, company, role, applied_at, resume_type, source, industry
             )
     except RejectedError as e:
         console.print(f"Error: {e}", style="red", markup=False)
@@ -45,6 +46,7 @@ def list():
     table.add_column("Role")
     table.add_column("Applied")
     table.add_column("Resume Type ID")
+    table.add_column("Industry ID")
 
     for application in applications:
         table.add_row(
@@ -57,6 +59,7 @@ def list():
                 else "[dim]—[/dim]"
             ),
             str(application.resume_type_id or "-"),
+            str(application.industry_id or "-"),
         )
 
     console.print(table)
@@ -82,11 +85,19 @@ def update(
     resume_type: str,
     applied_at: str | None = None,
     source: str = "other",
+    industry: str | None = None,
 ):
     try:
         with transaction() as conn:
             updated_application = application_service.update(
-                conn, application_id, company, role, applied_at, resume_type, source
+                conn,
+                application_id,
+                company,
+                role,
+                applied_at,
+                resume_type,
+                source,
+                industry,
             )
     except RejectedError as e:
         console.print(f"Error: {e}", style="red", markup=False)

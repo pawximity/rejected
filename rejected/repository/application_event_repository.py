@@ -1,5 +1,4 @@
 import sqlite3
-from typing import Optional
 
 from rejected.models.application_event import ApplicationEvent
 
@@ -62,7 +61,7 @@ DELETE_APPLICATION_EVENT_BY_APPLICATION_ID_SQL = """
 
 def find(
     conn: sqlite3.Connection, application_event_id: int
-) -> Optional[ApplicationEvent]:
+) -> ApplicationEvent | None:
     row = conn.execute(
         FIND_APPLICATION_EVENT_SQL,
         (application_event_id,),
@@ -95,7 +94,7 @@ def insert(
     event_type: str,
     occurred_at: str,
     notes: str | None,
-) -> Optional[ApplicationEvent]:
+) -> ApplicationEvent | None:
     row = conn.execute(
         INSERT_APPLICATION_EVENT_SQL,
         (application_id, event_type, occurred_at, notes),
@@ -110,7 +109,7 @@ def update(
     event_type: str,
     occurred_at: str,
     notes: str | None,
-) -> Optional[ApplicationEvent]:
+) -> ApplicationEvent | None:
     row = conn.execute(
         UPDATE_APPLICATION_EVENT_SQL,
         (application_id, event_type, occurred_at, notes, application_event_id),
