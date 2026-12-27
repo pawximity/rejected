@@ -310,3 +310,37 @@ def test_normalize_name_raises_validation_error(name):
         match="Resume type name cannot be empty",
     ):
         resume_type_service.normalize_name(name)
+
+
+def test_remove_raises_validation_error_for_referenced_resume_type(conn):
+    exception = sqlite3.IntegrityError("FOREIGN KEY constraint failed")
+    exception.sqlite_errorcode = sqlite3.SQLITE_CONSTRAINT_FOREIGNKEY
+
+    with patch.object(
+        resume_type_service.resume_type_repository,
+        "delete",
+        side_effect=exception,
+    ) as mock_delete:
+        with pytest.raises(
+            ValidationError,
+            match="referenced by one or more applications",
+        ):
+            resume_type_service.remove(conn, 1)
+
+    mock_delete.assert_called_once_with(conn, 1)
+
+
+def test_remove_reraises_non_foreign_key_integrity_error(conn):
+    exception = sqlite3.IntegrityError("NOT NULL constraint failed")
+    exception.sqlite_errorcode = sqlite3.SQLITE_CONSTRAINT_NOTNULL
+
+    with patch.object(
+        resume_type_service.resume_type_repository,
+        "delete",
+        side_effect=exception,
+    ) as mock_delete:
+        with pytest.raises(sqlite3.IntegrityError) as exc_info:
+            resume_type_service.remove(conn, 1)
+
+    assert exc_info.value is exception
+    mock_delete.assert_called_once_with(conn, 1)

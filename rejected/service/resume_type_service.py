@@ -24,8 +24,15 @@ def create(
 
 
 def remove(conn: sqlite3.Connection, resume_type_id: int) -> bool:
-    if not resume_type_repository.delete(conn, resume_type_id):
-        raise ResourceNotFoundError(f"No resume type found for {resume_type_id}")
+    try:
+        if not resume_type_repository.delete(conn, resume_type_id):
+            raise ResourceNotFoundError(f"No resume type found for {resume_type_id}")
+    except sqlite3.IntegrityError as e:
+        if e.sqlite_errorcode == sqlite3.SQLITE_CONSTRAINT_FOREIGNKEY:
+            raise ValidationError(
+                f"Cannot remove resume type {resume_type_id} because it is referenced by one or more applications"
+            ) from e
+        raise
     return True
 
 

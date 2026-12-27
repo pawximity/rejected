@@ -24,8 +24,15 @@ def create(
 
 
 def remove(conn: sqlite3.Connection, industry_id: int) -> bool:
-    if not industry_repository.delete(conn, industry_id):
-        raise ResourceNotFoundError(f"No industry found for {industry_id}")
+    try:
+        if not industry_repository.delete(conn, industry_id):
+            raise ResourceNotFoundError(f"No industry found for {industry_id}")
+    except sqlite3.IntegrityError as e:
+        if e.sqlite_errorcode == sqlite3.SQLITE_CONSTRAINT_FOREIGNKEY:
+            raise ValidationError(
+                f"Cannot remove industry {industry_id} because it is referenced by one or more applications"
+            ) from e
+        raise
     return True
 
 
