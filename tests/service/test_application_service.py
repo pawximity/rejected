@@ -297,63 +297,6 @@ def test_update_raises_when_update_returns_none(conn, resume_type, industry):
             )
 
 
-def test_remove_deletes_application_and_events(conn):
-    with (
-        patch.object(
-            application_service.application_event_repository,
-            "delete_by_application_id",
-        ) as delete_events,
-        patch.object(
-            application_service.application_repository,
-            "delete",
-            return_value=True,
-        ) as delete_application,
-    ):
-        result = application_service.remove(conn, 42)
-
-    assert result is True
-
-    delete_events.assert_called_once_with(conn, 42)
-    delete_application.assert_called_once_with(conn, 42)
-
-
-def test_remove_raises_when_application_not_found(conn):
-    with (
-        patch.object(
-            application_service.application_event_repository,
-            "delete_by_application_id",
-        ),
-        patch.object(
-            application_service.application_repository,
-            "delete",
-            return_value=False,
-        ),
-    ):
-        with pytest.raises(
-            ResourceNotFoundError,
-            match="No application found for 42",
-        ):
-            application_service.remove(conn, 42)
-
-
-def test_remove_does_not_delete_application_when_event_deletion_fails(conn):
-    with (
-        patch.object(
-            application_service.application_event_repository,
-            "delete_by_application_id",
-            side_effect=sqlite3.OperationalError("Database error"),
-        ),
-        patch.object(
-            application_service.application_repository,
-            "delete",
-        ) as delete_application,
-    ):
-        with pytest.raises(sqlite3.OperationalError):
-            application_service.remove(conn, 42)
-
-    delete_application.assert_not_called()
-
-
 def test_create_application_with_null_applied_at(
     conn, application, resume_type, industry
 ):

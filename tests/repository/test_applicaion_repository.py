@@ -426,3 +426,106 @@ def test_update_application_with_null_applied_at(
 
     assert row is not None
     assert row["applied_at"] is None
+
+
+def test_delete_cascades_to_application_events(migrated_db_conn, application_id):
+    migrated_db_conn.executemany(
+        """
+        INSERT INTO application_events (
+            application_id, event_type, occurred_at
+        )
+        VALUES (?, ?, ?)
+        """,
+        [
+            (application_id, "SUBMITTED", "2026-12-20"),
+            (application_id, "REJECTED", "2026-12-21"),
+        ],
+    )
+
+    result = application_repository.delete(migrated_db_conn, application_id)
+
+    events = migrated_db_conn.execute(
+        "SELECT * FROM application_events WHERE application_id = ?",
+        (application_id,),
+    ).fetchall()
+
+    assert result is True
+    assert events == []
+
+
+def test_delete_preserves_unrelated_application_events(
+    migrated_db_conn, application_id
+):
+    cursor = migrated_db_conn.execute(
+        """
+        INSERT INTO applications (company, role, applied_at)
+        VALUES (?, ?, ?)
+        """,
+        ("Example Corp", "Data Engineer", "2026-12-20"),
+    )
+
+    other_application_id = cursor.lastrowid
+
+    migrated_db_conn.executemany(
+        """
+        INSERT INTO application_events (
+            application_id, event_type, occurred_at
+        )
+        VALUES (?, ?, ?)
+        """,
+        [
+            (application_id, "SUBMITTED", "2026-12-20"),
+            (other_application_id, "SUBMITTED", "2026-12-20"),
+        ],
+    )
+
+    result = application_repository.delete(migrated_db_conn, application_id)
+
+    events = migrated_db_conn.execute("SELECT * FROM application_events").fetchall()
+
+    assert result is True
+    assert len(events) == 1
+    assert events[0]["application_id"] == other_application_id
+
+
+def test_delete_cascade_does_not_commit(migrated_db_conn, application_id):
+    cursor = migrated_db_conn.execute(
+        """
+        INSERT INTO application_events (
+            application_id, event_type, occurred_at
+        )
+        VALUES (?, ?, ?)
+        """,
+        (application_id, "SUBMITTED", "2026-12-20"),
+    )
+
+    event_id = cursor.lastrowid
+
+    migrated_db_conn.commit()
+
+    result = application_repository.delete(migrated_db_conn, application_id)
+
+    assert result is True
+
+    event = migrated_db_conn.execute(
+        "SELECT * FROM application_events WHERE id = ?",
+        (event_id,),
+    ).fetchone()
+
+    assert event is None
+
+    migrated_db_conn.rollback()
+
+    application = migrated_db_conn.execute(
+        "SELECT * FROM applications WHERE id = ?",
+        (application_id,),
+    ).fetchone()
+
+    event = migrated_db_conn.execute(
+        "SELECT * FROM application_events WHERE id = ?",
+        (event_id,),
+    ).fetchone()
+
+    assert application is not None
+    assert event is not None
+    assert event["application_id"] == application_id

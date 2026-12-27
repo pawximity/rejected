@@ -3,7 +3,6 @@ import sqlite3
 from rejected.exceptions import ResourceNotFoundError
 from rejected.models.application import Application
 from rejected.repository import (
-    application_event_repository,
     application_repository,
     industry_repository,
     resume_type_repository,
@@ -72,7 +71,6 @@ def update(
 
 
 def remove(conn: sqlite3.Connection, application_id: int) -> bool:
-    application_event_repository.delete_by_application_id(conn, application_id)
     if not application_repository.delete(conn, application_id):
         raise ResourceNotFoundError(f"No application found for {application_id}")
     return True

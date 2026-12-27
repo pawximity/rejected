@@ -14,7 +14,7 @@ def test_migrate_updates_database_version(db_conn):
 
     version = db_conn.execute("PRAGMA user_version").fetchone()[0]
 
-    assert version == 3
+    assert version == 4
 
 
 def test_migrate_creates_expected_tables(db_conn):
@@ -43,7 +43,7 @@ def test_migrate_is_idempotent(db_conn):
 
     version = db_conn.execute("PRAGMA user_version").fetchone()[0]
 
-    assert version == 3
+    assert version == 4
 
 
 def test_migrate_preserves_existing_data(db_conn):

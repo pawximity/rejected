@@ -53,11 +53,6 @@ DELETE_APPLICATION_EVENT_SQL = """
     WHERE id = ?
 """
 
-DELETE_APPLICATION_EVENT_BY_APPLICATION_ID_SQL = """
-    DELETE FROM application_events
-    WHERE application_id = ?
-"""
-
 
 def find(
     conn: sqlite3.Connection, application_event_id: int
@@ -121,12 +116,5 @@ def delete(conn: sqlite3.Connection, application_event_id: int) -> bool:
     cursor = conn.execute(
         DELETE_APPLICATION_EVENT_SQL,
         (application_event_id,),
-    )
-    return cursor.rowcount > 0
-
-
-def delete_by_application_id(conn: sqlite3.Connection, application_id: int) -> bool:
-    cursor = conn.execute(
-        DELETE_APPLICATION_EVENT_BY_APPLICATION_ID_SQL, (application_id,)
     )
     return cursor.rowcount > 0

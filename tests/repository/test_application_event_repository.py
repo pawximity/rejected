@@ -294,39 +294,6 @@ def test_delete_preserves_parent_application(
     assert row is not None
 
 
-def test_delete_by_application_id_removes_matching_events(
-    migrated_db_conn, multiple_application_events
-):
-    first_id, second_id, third_id = multiple_application_events
-
-    application_event_repository.delete_by_application_id(migrated_db_conn, first_id)
-
-    rows = migrated_db_conn.execute(
-        """
-        SELECT application_id
-        FROM application_events
-        """
-    ).fetchall()
-
-    assert len(rows) == 2
-    assert {row["application_id"] for row in rows} == {
-        second_id,
-        third_id,
-    }
-
-
-def test_delete_by_application_id_preserves_unrelated_events(
-    migrated_db_conn, multiple_application_events
-):
-    application_event_repository.delete_by_application_id(migrated_db_conn, 999)
-
-    count = migrated_db_conn.execute(
-        "SELECT COUNT(*) FROM application_events"
-    ).fetchone()[0]
-
-    assert count == 4
-
-
 def test_insert_does_not_commit(migrated_db_conn, application_id):
     migrated_db_conn.commit()
 
@@ -361,26 +328,3 @@ def test_delete_does_not_commit(migrated_db_conn, application_event_id):
     ).fetchone()
 
     assert row is not None
-
-
-def test_delete_by_application_id_does_not_commit(
-    migrated_db_conn, multiple_application_events
-):
-    first_id, _, _ = multiple_application_events
-
-    migrated_db_conn.commit()
-
-    application_event_repository.delete_by_application_id(migrated_db_conn, first_id)
-
-    migrated_db_conn.rollback()
-
-    count = migrated_db_conn.execute(
-        """
-        SELECT COUNT(*)
-        FROM application_events
-        WHERE application_id = ?
-        """,
-        (first_id,),
-    ).fetchone()[0]
-
-    assert count == 2
